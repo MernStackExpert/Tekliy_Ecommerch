@@ -34,6 +34,9 @@ app.use(express.json());
     // Admin Stats 
     const statsRoutes = require('./routes/stats.routes');
 
+    // Faqs 
+    const faqRoutes = require("./routes/faq.routes.js"); 
+
 
 // API
 
@@ -58,6 +61,8 @@ app.use(express.json());
     // Admin Stats 
     app.use('/api/stats', statsRoutes);
 
+    // Faqs 
+    app.use("/api/faqs", faqRoutes);
 
 
 

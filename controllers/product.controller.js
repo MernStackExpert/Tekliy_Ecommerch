@@ -32,6 +32,19 @@ const getAllProducts = async (req, res) => {
       query.rating = { $gte: Number(req.query.rating) };
     }
 
+    // arrivels filter 
+    if (req.query.isFeatured) {
+      query.isFeatured = req.query.isFeatured === "true";
+    }
+
+    if (req.query.isTrending) {
+      query.isTrending = req.query.isTrending === "true";
+    }
+
+    if (req.query.isNewArrival) {
+      query.isNewArrival = req.query.isNewArrival === "true";
+    }
+
     //pagination skip + limit
     const page = Number(req.query.page) || 1;
     const limit = Number(req.query.limit) || 20;
@@ -43,9 +56,11 @@ const getAllProducts = async (req, res) => {
     //sort asc + desc
 
     let sort = {};
-    if (req.query.sortBy) {
+if (req.query.sortBy) {
       const order = req.query.order === "desc" ? -1 : 1;
       sort[req.query.sortBy] = order;
+    } else {
+      sort = { createdAt: -1 };
     }
 
     const products = await productCollection

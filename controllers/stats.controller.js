@@ -10,8 +10,11 @@ const getAdminStats = async (req, res) => {
     const contactCount = await db.collection("contacts").countDocuments({ status: "unread" });
     const adminCount = await db.collection("admins").countDocuments();
 
-    const orders = await db.collection("orders").find().toArray();
-    const totalRevenue = orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+    const approvedOrders = await db.collection("orders")
+      .find({ paymentStatus: "approved" })
+      .toArray();
+
+    const totalRevenue = approvedOrders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
 
     const pendingOrders = await db.collection("orders").countDocuments({ orderStatus: "pending" });
     const completedOrders = await db.collection("orders").countDocuments({ orderStatus: "delivered" });

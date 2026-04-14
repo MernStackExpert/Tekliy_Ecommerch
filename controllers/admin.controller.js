@@ -11,9 +11,9 @@ const collection = async () => {
 const createAdminUser = async (req, res) => {
   try {
     const adminCollection = await collection();
-    const { name, email, password, phone } = req.body;
+    const { name, email, password, phone , img} = req.body;
 
-    if (!name || !email || !password || !phone) {
+    if (!name || !email || !password || !phone || !img) {
       return res.status(400).send({ message: "All fields are required" });
     }
 
@@ -26,6 +26,7 @@ const createAdminUser = async (req, res) => {
 
     const newUser = {
       name,
+      img,
       email,
       password: hashedPassword,
       phone,
@@ -133,4 +134,84 @@ const updateAdminStatus = async (req, res) => {
   }
 };
 
-module.exports = { createAdminUser, adminLogin, updateAdminStatus };
+const getAllUsers = async (req, res) => {
+  try {
+    const adminCollection = await collection();
+    const users = await adminCollection.find().sort({ createdAt: -1 }).toArray();
+    res.send(users);
+  } catch (error) {
+    res.status(500).send({ message: "Error fetching users" });
+  }
+};
+
+
+const updateAdminProfile = async (req, res) => {
+  try {
+    const adminCollection = await collection();
+    const id = req.user.id;
+    const { name, img, currentPassword, newPassword } = req.body;
+
+    let updateData = { updatedAt: new Date() };
+
+    if (name) updateData.name = name;
+    if (img) updateData.img = img;
+
+    if (newPassword) {
+      if (!currentPassword) {
+        return res.status(400).send({ message: "Current password is required to set a new one" });
+      }
+
+      const user = await adminCollection.findOne({ _id: new ObjectId(id) });
+      const isMatch = await bcrypt.compare(currentPassword, user.password);
+      
+      if (!isMatch) {
+        return res.status(401).send({ message: "Current password does not match" });
+      }
+
+      const salt = await bcrypt.genSalt(10);
+      updateData.password = await bcrypt.hash(newPassword, salt);
+    }
+
+    const result = await adminCollection.updateOne(
+      { _id: new ObjectId(id) },
+      { $set: updateData }
+    );
+
+    if (result.modifiedCount === 0 && !newPassword) {
+       return res.status(200).send({ message: "No changes made" });
+    }
+
+    res.send({ message: "Profile updated successfully" });
+  } catch (error) {
+    res.status(500).send({ message: "Profile update failed", error: error.message });
+  }
+};
+
+const getAdminProfile = async (req, res) => {
+  try {
+    const adminCollection = await collection();
+    const id = req.user.id; // verifyAdmin মিডলওয়্যার থেকে আইডি পাওয়া যাবে
+
+    const user = await adminCollection.findOne(
+      { _id: new ObjectId(id) },
+      { projection: { password: 0 } } // সিকিউরিটির জন্য পাসওয়ার্ড বাদ দেওয়া হয়েছে
+    );
+
+    if (!user) {
+      return res.status(404).send({ message: "Admin not found" });
+    }
+
+    res.send(user);
+  } catch (error) {
+    res.status(500).send({ message: "Error fetching profile", error: error.message });
+  }
+};
+
+module.exports = { 
+  createAdminUser, 
+  adminLogin, 
+  updateAdminStatus, 
+  getAllUsers, 
+  updateAdminProfile,
+  getAdminProfile
+};

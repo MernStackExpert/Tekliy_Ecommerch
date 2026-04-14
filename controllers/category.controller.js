@@ -18,7 +18,7 @@ const getCategories = async (req, res) => {
 
 const addCategory = async (req, res) => {
   try {
-    const { name, icon } = req.body;
+    const { name, icon , img , top} = req.body;
     
     if (!name) {
       return res.status(400).json({ message: "Category name is required" });
@@ -30,6 +30,8 @@ const addCategory = async (req, res) => {
       name,
       slug: name.toLowerCase().replace(/ /g, '-'),
       icon: icon || null,
+      img: img || null,
+      top,
       createdAt: new Date()
     };
 

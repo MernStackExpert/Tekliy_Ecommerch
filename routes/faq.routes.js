@@ -3,7 +3,7 @@ const { getAllFaqs, createFaq, deleteFaq } = require("../controllers/faq.control
 const router = express.Router();
 
 router.get("/", getAllFaqs);
-router.post("/add", createFaq);
+router.post("/", createFaq);
 router.delete("/:id", deleteFaq);
 
 module.exports = router;
